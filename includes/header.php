@@ -10,4 +10,4 @@
 
 <body>
     <div class="container mt-4">
-        <h2 class="mb-4">Aplikasi Input Barang & Bahan Baku</h2>
+        <h2 class="mb-4 text-center fw-bold">Aplikasi Input Barang & Bahan Baku</h2>

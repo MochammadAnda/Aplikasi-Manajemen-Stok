@@ -2,7 +2,6 @@
 include '../includes/header.php';
 include '../config/database.php';
 
-// Jika ada parameter id (edit)
 $id_barang = isset($_GET['id']) ? $_GET['id'] : '';
 $barang = null;
 $bahan_baku = [];
@@ -18,72 +17,119 @@ if ($id_barang) {
 }
 ?>
 
-<form action="../process/<?php echo $id_barang ? 'barang_edit.php' : 'barang_add.php'; ?>" method="POST">
-    <?php if ($id_barang): ?>
-        <input type="hidden" name="id" value="<?php echo $barang['id']; ?>">
-    <?php endif; ?>
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
 
-    <div class="mb-3">
-        <label>Kode Barang</label>
-        <input type="text" name="kode_barang" class="form-control" value="<?php echo $barang['kode_barang'] ?? ''; ?>" required>
-    </div>
-
-    <div class="mb-3">
-        <label>Nama Barang</label>
-        <input type="text" name="nama_barang" class="form-control" value="<?php echo $barang['nama_barang'] ?? ''; ?>" required>
-    </div>
-
-    <div class="mb-3">
-        <label>Kategori</label>
-        <input type="text" name="kategori" class="form-control" value="<?php echo $barang['kategori'] ?? ''; ?>" required>
-    </div>
-
-    <hr>
-    <h5>Bahan Baku</h5>
-
-    <div id="bahanContainer">
-        <?php if ($bahan_baku): ?>
-            <?php foreach ($bahan_baku as $i => $b): ?>
-                <div class="row mb-2 bahan-item">
-                    <div class="col-md-4">
-                        <input type="text" name="kode_bahan[]" class="form-control" value="<?php echo $b['kode_bahan']; ?>" placeholder="Kode Bahan" required>
-                    </div>
-                    <div class="col-md-6">
-                        <input type="text" name="nama_bahan[]" class="form-control" value="<?php echo $b['nama_bahan']; ?>" placeholder="Nama Bahan" required>
-                    </div>
-                    <div class="col-md-2">
-                        <button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button>
-                    </div>
+            <!-- Card Utama -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil-square"></i>
+                        <?php echo $id_barang ? 'Edit Barang' : 'Tambah Barang'; ?>
+                    </h5>
                 </div>
-            <?php endforeach; ?>
-        <?php else: ?>
-            <div class="row mb-2 bahan-item">
-                <div class="col-md-4">
-                    <input type="text" name="kode_bahan[]" class="form-control" placeholder="Kode Bahan" required>
-                </div>
-                <div class="col-md-6">
-                    <input type="text" name="nama_bahan[]" class="form-control" placeholder="Nama Bahan" required>
-                </div>
-                <div class="col-md-2">
-                    <button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button>
+
+                <div class="card-body">
+                    <form action="../process/<?php echo $id_barang ? 'barang_edit.php' : 'barang_add.php'; ?>" method="POST">
+                        <?php if ($id_barang): ?>
+                            <input type="hidden" name="id" value="<?php echo $barang['id']; ?>">
+                        <?php endif; ?>
+
+                        <!-- Input Barang -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kode Barang</label>
+                            <input type="text" name="kode_barang" class="form-control"
+                                value="<?php echo $barang['kode_barang'] ?? ''; ?>" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Barang</label>
+                            <input type="text" name="nama_barang" class="form-control"
+                                value="<?php echo $barang['nama_barang'] ?? ''; ?>" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Kategori</label>
+                            <input type="text" name="kategori" class="form-control"
+                                value="<?php echo $barang['kategori'] ?? ''; ?>" required>
+                        </div>
+
+                        <hr class="mb-4">
+
+                        <!-- Input Bahan Baku -->
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0 fw-bold text-secondary">
+                                <i class="bi bi-tools"></i> Bahan Baku
+                            </h6>
+                            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addRow()">
+                                + Tambah Bahan
+                            </button>
+                        </div>
+
+                        <div id="bahanContainer">
+                            <?php if ($bahan_baku): ?>
+                                <?php foreach ($bahan_baku as $b): ?>
+                                    <div class="row g-2 mb-2 bahan-item align-items-center">
+                                        <div class="col-md-4">
+                                            <input type="text" name="kode_bahan[]" class="form-control"
+                                                value="<?php echo $b['kode_bahan']; ?>" placeholder="Kode Bahan" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="text" name="nama_bahan[]" class="form-control"
+                                                value="<?php echo $b['nama_bahan']; ?>" placeholder="Nama Bahan" required>
+                                        </div>
+                                        <div class="col-md-2 text-center">
+                                            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <div class="row g-2 mb-2 bahan-item align-items-center">
+                                    <div class="col-md-4">
+                                        <input type="text" name="kode_bahan[]" class="form-control" placeholder="Kode Bahan" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" name="nama_bahan[]" class="form-control" placeholder="Nama Bahan" required>
+                                    </div>
+                                    <div class="col-md-2 text-center">
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <hr class="mt-4 mb-3">
+
+                        <!-- Tombol Aksi -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="../index.php" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Kembali
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Simpan
+                            </button>
+                        </div>
+                    </form>
                 </div>
             </div>
-        <?php endif; ?>
-    </div>
 
-    <button type="button" class="btn btn-secondary mb-3" onclick="addRow()">+ Tambah Bahan</button>
-
-    <div>
-        <button type="submit" class="btn btn-success">Simpan</button>
-        <a href="../index.php" class="btn btn-secondary">Kembali</a>
+        </div>
     </div>
-</form>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
 <script>
     function addRow() {
         const container = document.getElementById('bahanContainer');
         const row = document.createElement('div');
-        row.classList.add('row', 'mb-2', 'bahan-item');
+        row.classList.add('row', 'g-2', 'mb-2', 'bahan-item', 'align-items-center');
         row.innerHTML = `
     <div class="col-md-4">
       <input type="text" name="kode_bahan[]" class="form-control" placeholder="Kode Bahan" required>
@@ -91,8 +137,10 @@ if ($id_barang) {
     <div class="col-md-6">
       <input type="text" name="nama_bahan[]" class="form-control" placeholder="Nama Bahan" required>
     </div>
-    <div class="col-md-2">
-      <button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button>
+    <div class="col-md-2 text-center">
+      <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">
+        <i class="bi bi-x-circle"></i>
+      </button>
     </div>`;
         container.appendChild(row);
     }
